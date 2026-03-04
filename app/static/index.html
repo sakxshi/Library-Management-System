@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #764ba2;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab:hover {
+            background: #764ba2;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        button.delete {
+            background: #e74c3c;
+        }
+
+        button.delete:hover {
+            background: #c0392b;
+        }
+
+        button.edit {
+            background: #3498db;
+            margin-right: 5px;
+        }
+
+        button.edit:hover {
+            background: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: calc(100% - 120px);
+            display: inline-block;
+        }
+
+        .search-box button {
+            width: 110px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Book Management System</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('books')">Books</button>
+            <button class="tab" onclick="showTab('authors')">Authors</button>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <!-- Books Tab -->
+        <div id="books-tab" class="tab-content active">
+            <h2>Add New Book</h2>
+            <form id="book-form">
+                <div class="form-group">
+                    <label for="book-title">Title *</label>
+                    <input type="text" id="book-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="book-isbn">ISBN *</label>
+                    <input type="text" id="book-isbn" required>
+                </div>
+                <div class="form-group">
+                    <label for="book-author">Author *</label>
+                    <select id="book-author" required>
+                        <option value="">Select an author...</option>
+                    </select>
+                </div>
+                <button type="submit">Add Book</button>
+                <button type="button" onclick="resetBookForm()">Reset</button>
+            </form>
+
+            <h2>Search Books</h2>
+            <div class="search-box">
+                <input type="text" id="search-title" placeholder="Search by title...">
+                <button onclick="searchBooks()">Search</button>
+                <button onclick="loadBooks()">Show All</button>
+            </div>
+
+            <h2>All Books</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>ISBN</th>
+                        <th>Author</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="books-list"></tbody>
+            </table>
+            <div class="pagination">
+                <button onclick="changePage('books', -1)">Previous</button>
+                <span id="books-page-info">Page 1</span>
+                <button onclick="changePage('books', 1)">Next</button>
+            </div>
+        </div>
+
+        <!-- Authors Tab -->
+        <div id="authors-tab" class="tab-content">
+            <h2>Add New Author</h2>
+            <form id="author-form">
+                <div class="form-group">
+                    <label for="author-name">Author Name *</label>
+                    <input type="text" id="author-name" required>
+                </div>
+                <button type="submit">Add Author</button>
+                <button type="button" onclick="resetAuthorForm()">Reset</button>
+            </form>
+
+            <h2>All Authors</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Books Count</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="authors-list"></tbody>
+            </table>
+            <div class="pagination">
+                <button onclick="changePage('authors', -1)">Previous</button>
+                <span id="authors-page-info">Page 1</span>
+                <button onclick="changePage('authors', 1)">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let currentPage = { books: 1, authors: 1 };
+        let editingBook = null;
+        let editingAuthor = null;
+
+        // Show message
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        // Tab switching
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            if (tab === 'books') {
+                loadBooks();
+                loadAuthorsDropdown();
+            } else {
+                loadAuthors();
+            }
+        }
+
+        // Load authors for dropdown
+        async function loadAuthorsDropdown() {
+            try {
+                const response = await fetch(`${API_URL}/authors?limit=100`);
+                const data = await response.json();
+                const select = document.getElementById('book-author');
+                select.innerHTML = '<option value="">Select an author...</option>';
+                data.data.forEach(author => {
+                    select.innerHTML += `<option value="${author.id}">${author.name}</option>`;
+                });
+            } catch (error) {
+                showMessage('Error loading authors', 'error');
+            }
+        }
+
+        // Load books
+        async function loadBooks(page = 1) {
+            try {
+                const response = await fetch(`${API_URL}/books?page=${page}&limit=10`);
+                const data = await response.json();
+                currentPage.books = page;
+                
+                const tbody = document.getElementById('books-list');
+                tbody.innerHTML = '';
+                
+                data.data.forEach(book => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${book.id}</td>
+                            <td>${book.title}</td>
+                            <td>${book.isbn}</td>
+                            <td>${book.author || 'N/A'}</td>
+                            <td>
+                                <button class="edit" onclick="editBook(${book.id})">Edit</button>
+                                <button class="delete" onclick="deleteBook(${book.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                document.getElementById('books-page-info').textContent = `Page ${data.page} of ${data.pages}`;
+            } catch (error) {
+                showMessage('Error loading books', 'error');
+            }
+        }
+
+        // Load authors
+        async function loadAuthors(page = 1) {
+            try {
+                const response = await fetch(`${API_URL}/authors?page=${page}&limit=10`);
+                const data = await response.json();
+                currentPage.authors = page;
+                
+                const tbody = document.getElementById('authors-list');
+                tbody.innerHTML = '';
+                
+                data.data.forEach(author => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${author.id}</td>
+                            <td>${author.name}</td>
+                            <td>${author.book_count}</td>
+                            <td>
+                                <button class="edit" onclick="editAuthor(${author.id})">Edit</button>
+                                <button class="delete" onclick="deleteAuthor(${author.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                document.getElementById('authors-page-info').textContent = `Page ${data.page} of ${data.pages}`;
+            } catch (error) {
+                showMessage('Error loading authors', 'error');
+            }
+        }
+
+        // Search books
+        async function searchBooks() {
+            const title = document.getElementById('search-title').value;
+            if (!title) {
+                showMessage('Please enter a title to search', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/books/search?title=${encodeURIComponent(title)}`);
+                if (!response.ok) throw new Error('Not found');
+                
+                const books = await response.json();
+                const tbody = document.getElementById('books-list');
+                tbody.innerHTML = '';
+                
+                books.forEach(book => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${book.id}</td>
+                            <td>${book.title}</td>
+                            <td>${book.isbn}</td>
+                            <td>${book.author || 'N/A'}</td>
+                            <td>
+                                <button class="edit" onclick="editBook(${book.id})">Edit</button>
+                                <button class="delete" onclick="deleteBook(${book.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                showMessage(`Found ${books.length} book(s)`, 'success');
+            } catch (error) {
+                showMessage('No books found', 'error');
+            }
+        }
+
+        // Book form submit
+        document.getElementById('book-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                title: document.getElementById('book-title').value,
+                isbn: document.getElementById('book-isbn').value,
+                author_id: parseInt(document.getElementById('book-author').value)
+            };
+            
+            try {
+                let response;
+                if (editingBook) {
+                    response = await fetch(`${API_URL}/books/${editingBook}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    response = await fetch(`${API_URL}/books`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error);
+                }
+                
+                showMessage(editingBook ? 'Book updated!' : 'Book added!', 'success');
+                resetBookForm();
+                loadBooks(currentPage.books);
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        });
+
+        // Author form submit
+        document.getElementById('author-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                name: document.getElementById('author-name').value
+            };
+            
+            try {
+                let response;
+                if (editingAuthor) {
+                    response = await fetch(`${API_URL}/authors/${editingAuthor}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    response = await fetch(`${API_URL}/authors`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error);
+                }
+                
+                showMessage(editingAuthor ? 'Author updated!' : 'Author added!', 'success');
+                resetAuthorForm();
+                loadAuthors(currentPage.authors);
+                loadAuthorsDropdown();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        });
+
+        // Edit book
+        async function editBook(id) {
+            try {
+                const response = await fetch(`${API_URL}/books/${id}`);
+                const book = await response.json();
+                
+                document.getElementById('book-title').value = book.title;
+                document.getElementById('book-isbn').value = book.isbn;
+                document.getElementById('book-author').value = book.author_id;
+                
+                editingBook = id;
+                document.querySelector('#book-form button[type="submit"]').textContent = 'Update Book';
+                window.scrollTo(0, 0);
+            } catch (error) {
+                showMessage('Error loading book', 'error');
+            }
+        }
+
+        // Edit author
+        async function editAuthor(id) {
+            try {
+                const response = await fetch(`${API_URL}/authors/${id}`);
+                const author = await response.json();
+                
+                document.getElementById('author-name').value = author.name;
+                
+                editingAuthor = id;
+                document.querySelector('#author-form button[type="submit"]').textContent = 'Update Author';
+                window.scrollTo(0, 0);
+            } catch (error) {
+                showMessage('Error loading author', 'error');
+            }
+        }
+
+        // Delete book
+        async function deleteBook(id) {
+            if (!confirm('Are you sure you want to delete this book?')) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/books/${id}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error('Delete failed');
+                
+                showMessage('Book deleted!', 'success');
+                loadBooks(currentPage.books);
+            } catch (error) {
+                showMessage('Error deleting book', 'error');
+            }
+        }
+
+        // Delete author
+        async function deleteAuthor(id) {
+            if (!confirm('Are you sure you want to delete this author?')) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/authors/${id}`, { method: 'DELETE' });
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error);
+                }
+                
+                showMessage('Author deleted!', 'success');
+                loadAuthors(currentPage.authors);
+                loadAuthorsDropdown();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        }
+
+        // Reset forms
+        function resetBookForm() {
+            document.getElementById('book-form').reset();
+            editingBook = null;
+            document.querySelector('#book-form button[type="submit"]').textContent = 'Add Book';
+        }
+
+        function resetAuthorForm() {
+            document.getElementById('author-form').reset();
+            editingAuthor = null;
+            document.querySelector('#author-form button[type="submit"]').textContent = 'Add Author';
+        }
+
+        // Pagination
+        function changePage(type, delta) {
+            const newPage = currentPage[type] + delta;
+            if (newPage < 1) return;
+            
+            if (type === 'books') {
+                loadBooks(newPage);
+            } else {
+                loadAuthors(newPage);
+            }
+        }
+
+        // Initial load
+        loadBooks();
+        loadAuthorsDropdown();
+    </script>
+</body>
+</html>
